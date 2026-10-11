@@ -1,5 +1,7 @@
 # COSMOS-Web Galaxy Group X-ray Catalog — Public Release 
 
+> **Note:** The accompanying paper is currently under review, so the results in this catalog may change. For the updated catalog, please contact Ghassem Gozaliasl (ghassem.gozaliasl@aalto.fi).
+
 Companion data release for **Gozaliasl et al., Paper I: "The COSMOS-Web Galaxy Group X-ray Catalog: Data Release"**.
 
 This release contains the individually X-ray-detected (SNR ≥ 2.0) groups from the two COSMOS-Web
