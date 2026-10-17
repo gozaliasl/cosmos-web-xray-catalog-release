@@ -5,7 +5,6 @@
   "config_used": "configs/config_refined_z_release.yaml",
   "source_release": "outputs/release_v1.2 (cosmos-web-xray-igm)",
   "parent_catalogs": {
-    "CW-All": "Toni et al. (2025), AMICO group catalog",
-    "CW-HCG": "Hasinger et al. (in prep.), Hickson compact-group catalog"
+    "CW-All": "Toni et al. (2025), AMICO group catalog"
   }
 }

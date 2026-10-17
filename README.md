@@ -4,9 +4,12 @@
 
 Companion data release for **Gozaliasl et al., Paper I: "The COSMOS-Web Galaxy Group X-ray Catalog: Data Release"**.
 
-This release contains the individually X-ray-detected (SNR ≥ 2.0) groups from the two COSMOS-Web
-group catalogs, with the columns shown in Table A.1 (CW-HCG) and Table A.2 (CW-All) of the
-paper plus the 300 kpc and R200 comparison columns. 
+This release contains the individually X-ray-detected (SNR ≥ 2.0) groups from the COSMOS-Web AMICO
+group catalog (CW-All), with the columns of the catalog table of the paper
+plus the 300 kpc and R200 comparison columns.
+
+> **Hickson compact groups (CW-HCG) removed.** The X-ray catalog of the Hickson compact groups was part of earlier versions of this release
+> and has been removed at the request of the author of the parent catalog (G. Hasinger), until the parent catalog paper (Hasinger et al., in prep.) is published.
 
 ## Revision notice (2026-10-08) — please re-download
 
@@ -17,7 +20,7 @@ This revision **changes values** in the v1.4 files, because two problems in the 
 2. The earlier CW-All masses used the Leauthaud et al. (2010) relation. All masses (both catalogs) now follow the Leroy et al. (2026)
    relation, $E(z)\,M_{200} = 10^{0.138}\times10^{14}\,M_\odot\,[L_{\rm X}/E(z)/10^{43}\,{\rm erg\,s^{-1}}]^{0.759}$ (0.133 dex scatter), applied to the R500-aperture luminosity.
 
-Also new: `L_X` within R200 (`L_X_R200_*`, `C_beta_R200`) and `SNR_R500`. The detected sample (499 / 332 groups) is unchanged.
+Also new: `L_X` within R200 (`L_X_R200_*`, `C_beta_R200`) and `SNR_R500`. The detected CW-All sample (499 groups) is unchanged.
 
 ## How the apertures are defined
 
@@ -30,7 +33,7 @@ Also new: `L_X` within R200 (`L_X_R200_*`, `C_beta_R200`) and `SNR_R500`. The de
    through the scaling relations until R500 changes by <0.1% (all groups converge; no counts are re-extracted).
    `C_beta_R200` is the extrapolation factor. The median `L_X_R200` / `L_X` is ≈1.3.
 4. The reported `R500_kpc`, `R200_kpc` and `log_M200_Msun` are computed from `L_X` (R500), so they differ slightly from the aperture radii used.
-   The aperture exceeds the reported R500 by >10% for 44% (CW-All) / 29% (CW-HCG) of the groups.
+   The aperture exceeds the reported R500 by >10% for 44% of the groups.
 
 `T_X` is computed from the Kettula et al. (2015) L–T relation applied to the luminosity *before* the temperature-dependent ECF correction
 (flux and luminosity are then rescaled by $(T/3\,{\rm keV})^{0.5}$), so inverting the L–T relation on the released `L_X` does not return `T_X` exactly.
@@ -40,13 +43,12 @@ Also new: `L_X` within R200 (`L_X_R200_*`, `C_beta_R200`) and `SNR_R500`. The de
 | File | N rows | Description |
 |---|---|---|
 | `CW-All_xray_catalog_public_v1.4.fits/csv` | 499 | Individually X-ray-detected AMICO groups |
-| `CW-HCG_xray_catalog_public_v1.4.fits/csv` | 332 | Individually X-ray-detected Hickson compact groups |
 
 ## Columns
 
 | Column | Description | Units |
 |---|---|---|
-| `ID` | Group identifier. For CW-All, identical to the AMICO group ID of Toni et al. (2025). For CW-HCG, identical to the Hickson compact-group ID of Hasinger et al. (in prep.). | — |
+| `ID` | Group identifier, identical to the AMICO group ID of Toni et al. (2025). | — |
 | `RA`, `Dec` | Group centroid coordinates | deg |
 | `z` | Redshift (photometric or spectroscopic) used for the X-ray analysis | — |
 | `SNR` | Detection significance in the fixed 300 kpc first-pass aperture (defines the detected sample) | — |
@@ -63,7 +65,7 @@ Also new: `L_X` within R200 (`L_X_R200_*`, `C_beta_R200`) and `SNR_R500`. The de
 | `R500_kpc`, `R200_kpc` | Overdensity radii, from the same Leroy et al. (2026) relation | kpc |
 | `Flag_Contaminated` | True if flagged as likely contaminated by a projected source | boolean |
 | `Flag_FalsePositive` | True if flagged as a suspected false-positive detection | boolean |
-| `Catalog` | `CW-All` or `CW-HCG` | — |
+| `Catalog` | `CW-All` | — |
 
 ## Scope
 
