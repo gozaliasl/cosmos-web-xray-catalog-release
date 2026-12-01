@@ -1,0 +1,24 @@
+{
+  "paperI": {
+    "paper": "Gozaliasl et al., The COSMOS-Web X-ray Group Survey (CW-XGS): I. Catalogue and X-ray luminosity function of galaxy groups and Hickson compact groups to z ~ 3.8 (submitted)",
+    "parent_catalog": "Toni et al. (2025), AMICO group catalog of COSMOS-Web (CW-All)",
+    "files": [
+      "paperI/CW-All_xray_all_groups.csv",
+      "paperI/CW-All_xray_all_groups.fits",
+      "paperI/CW-All_xray_catalog_detected.csv",
+      "paperI/CW-All_xray_catalog_detected.fits",
+      "paperI/xlf/CW-All_xlf_binned_points.csv",
+      "paperI/xlf/CW-All_xlf_schechter_fits.csv"
+    ]
+  },
+  "paperII_mock": {
+    "paper": "Gozaliasl et al., The COSMOS-Web X-ray Group Survey (CW-XGS): II. A forward-modelled mock, selection function and stacks of groups to z ~ 3.8 (in preparation)",
+    "simulation": "FLAMINGO L1000N1800 (fiducial subgrid physics), halo lightcone 0",
+    "files": [
+      "paperII_mock/mock_measured_groups.csv",
+      "paperII_mock/mock_measured_groups.fits",
+      "paperII_mock/mock_truth_halos.csv",
+      "paperII_mock/mock_truth_halos.fits"
+    ]
+  }
+}
