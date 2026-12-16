@@ -2,11 +2,76 @@
 
 Data of **Paper I**: Gozaliasl et al., *The COSMOS-Web X-ray Group Survey (CW-XGS): I. Catalogue and X-ray luminosity function of galaxy groups and Hickson compact groups to z ~ 3.8* (submitted). The paper is under review, so values may still change; for the latest version please contact G. Gozaliasl, ghassem.gozaliasl@aalto.fi.
 
-The mock catalogue of Paper II is in the separate folder `../paperII_mock/`.
+Use **version 2** ([`v2/CW-All_xray_catalog.tbl`](v2/CW-All_xray_catalog.tbl), and the FITS file of the same name). It is the CW-All catalogue of detected groups from the R500 measurement, with quality flags in the last columns. For a clean sample keep `flag` = 1. For any flux, also read `Overlap_Class`, `Flux_Systematic_Factor`, `Flux_Reliable` and `R500_Converged`.
 
-The X-ray measurements of the AMICO groups of the COSMOS-Web catalog (CW-All; Toni et al. 2025): 1,678 groups, of which 499 are individually detected (SNR >= 2.0). Group IDs, positions and redshifts are those of the parent catalog.
+Group identifiers, positions and redshifts are those of the AMICO COSMOS-Web catalogue (CW-All; Toni et al. 2025), which contains 1,678 groups. Version 2 releases the 446 groups detected in the new measurement. CW-HCG is not in this release.
 
-## Files
+## Version 2
+
+### Measurement and pipeline
+
+The mosaic is the combined Chandra and XMM-Newton COSMOS image in the observed 0.5–2 keV band, in count rate. Pixels with no exposure are left out. The sky is fixed at zero.
+
+1. The starting aperture is R500 of a group with M200 = 3.8×10^13 solar masses, the median mass of the COSMOS groups in Gozaliasl et al. (2019), placed at the redshift of the group. M500 = M200 / 1.4, and R500 follows from 500 times the critical density, which carries E(z). The angular size uses the angular-diameter distance and is limited to 5–120 arcsec at the start.
+2. The count rate inside the aperture is converted with 5.41×10^−12 erg cm^−2 per MOS1-equivalent count s^−1 (Finoguenov et al. 2007). The flux `flux` is the observed-frame 0.5–2 keV flux. The luminosity `Lx` is the rest-frame 0.5–2 keV luminosity, L = 4π D_L^2 F K(T, z), with the Finoguenov K-correction.
+3. The halo mass is the Leauthaud et al. (2010) M–L_X relation, rescaled from H0 = 72 to H0 = 67.4. The aperture is then set to the R500 of that mass. The loop stops when the radius changes by less than 5%, or after 8 steps. Each step moves halfway in logarithmic radius. The radius stays between half the starting value and 300 arcsec. A group with a non-positive count rate in the starting aperture keeps that aperture.
+4. Apertures that overlap, meaning the separation is smaller than the sum of the two radii, are solved together. Each group is a beta = 2/3 profile with a core radius of 0.15 times its aperture, set to zero beyond 2.5 apertures, and normalized so the profile sums to 1 inside its own aperture. An isolated aperture keeps the direct sum. This version leaves the point-spread function of the mosaic uncorrected.
+5. A group is detected when `signif_flux` ≥ 2. This file contains those detections only.
+
+Cosmology: flat ΛCDM, H0 = 67.4 km s^−1 Mpc^−1, Ω_m = 0.315. Errors are 1σ and come from the error map. `M200c_er` propagates the luminosity error. It leaves out the intrinsic scatter of the mass–luminosity relation, about 0.3 dex in mass. `kt` is the temperature implied by the Leauthaud et al. (2010) luminosity–temperature relation. `R200_deg` is the R200 of the luminosity mass divided by the angular-diameter distance. An empty cell is an undefined value.
+
+### Columns
+
+The first columns follow the layout of Gozaliasl et al. (2019). The flags are the last columns.
+
+| column | description | unit |
+|---|---|---|
+| `ID` | group identifier in the CW-All catalogue | |
+| `ra`, `dec` | group position | deg |
+| `redshift` | redshift | |
+| `flag` | 1: robust detection. 2: detection that fails at least one robustness cut. See below | |
+| `M200c`, `M200c_er` | M200 from the luminosity, and the propagated luminosity error | Msun |
+| `Lx`, `Lx_er` | rest-frame 0.5–2 keV luminosity inside the aperture, and error | erg s^−1 |
+| `R200_deg` | R200 of that mass, as an angle | deg |
+| `kt`, `kt_er` | temperature from the luminosity–temperature relation, and error | keV |
+| `flux`, `flux_er` | observed-frame 0.5–2 keV flux inside the aperture, and error | erg cm^−2 s^−1 |
+| `signif_flux` | detection significance | |
+| `Overlap_Class` | `isolated`, `wing`, `outer` or `deep` | |
+| `Neighbour_Separation_R500` | separation of the nearest overlapping neighbour, in units of this aperture | |
+| `Neighbour_Flux_Ratio` | flux of that neighbour divided by the flux of this group | |
+| `Flux_Systematic_Factor` | guide to the flux uncertainty: 1.10, 1.20 or 2.0 | |
+| `Flux_Reliable` | 1, or 0 for one deep-overlap case described below | |
+| `Is_Suspected_False_Positive` | true when the signal-to-noise ratio is below 2 | |
+| `R500_Converged` | 1 when the aperture radius settled; 0 otherwise | |
+
+### Flags
+
+`flag` = 1 requires all of the following: `signif_flux` ≥ 3, `R500_Converged` = 1, `Is_Suspected_False_Positive` false, and `Flux_Reliable` = 1. There are 141 such groups. The other 305 detections have `flag` = 2.
+
+`Overlap_Class` is set by the nearest neighbour whose circle meets this aperture (separation smaller than the sum of the two radii):
+
+| class | where the neighbour centre lies | `Flux_Systematic_Factor` | detections |
+|---|---|---|---|
+| `isolated` | no overlapping neighbour | 1.10 | 4 |
+| `wing` | outside this aperture | 1.10 | 100 |
+| `outer` | between 0.5 and 1 times this aperture radius | 1.20 | 174 |
+| `deep` | inside 0.5 times this aperture radius | 2.0 | 168 |
+
+`Flux_Systematic_Factor` comes from tests on simulated groups and is a guide to how far an individual flux can move. It is not applied to `flux`, `Lx` or their errors. The deep class is the one with the widest individual-flux uncertainty.
+
+`Flux_Reliable` is 0 only for a deep overlap whose neighbour is at least four times brighter than this group. The group stays in the catalogue. None of the 446 detections in this file has `Flux_Reliable` = 0.
+
+`Is_Suspected_False_Positive` is true when the signal-to-noise ratio is below 2. Detection uses `signif_flux`, so a listed group can still carry this flag. 212 detections do.
+
+`R500_Converged` is 0 when the group kept the starting aperture, or when the radius was still changing after 8 steps. The flux is the measurement in the aperture that was used. 67 detections have `R500_Converged` = 0.
+
+`Neighbour_Separation_R500` and `Neighbour_Flux_Ratio` refer to that same nearest neighbour. Both are empty for an isolated group.
+
+## Version 1
+
+Version 1 is the measurement in the submitted paper: 1,678 groups, of which 499 are individually detected (SNR ≥ 2.0).
+
+### Files
 
 | file | rows | content |
 |---|---|---|
@@ -17,7 +82,7 @@ The X-ray measurements of the AMICO groups of the COSMOS-Web catalog (CW-All; To
 
 The two catalogue files share `Group_ID`.
 
-## How the measurements are made
+### How the version 1 measurements are made
 
 - **Detection.** Net counts are measured in a fixed 300 kpc aperture at the position of each group (background: annulus of 450-750 kpc); a group is detected if `SNR` >= 2.0.
 - **Flux and luminosity.** For the detected groups the counts are re-extracted in an aperture scaled to R500 (`Aperture_kpc`), with a background annulus of 2-3 R500. Fluxes (observed-frame 0.5-2 keV, unabsorbed) and luminosities include the correction for the point-spread function of the mosaic. The luminosity used throughout the paper is the rest-frame 0.1-2.4 keV luminosity within this aperture (`Luminosity_0p1_2p4_erg_s`).
@@ -98,8 +163,8 @@ One row per redshift bin and luminosity bin (bins of 1/3 dex; bins without detec
 | `n_groups` | number of detected groups in the bin |
 | `phi_raw`, `phi_raw_err` | XLF without any completeness correction, and error |
 | `phi_completeness`, `phi_completeness_err` | XLF with the detection completeness from injection-recovery tests, and error |
-| `selection_ratio_true_over_obs` | ratio of the true to the observed XLF of the forward-modelled mock of Paper II in the bin (empty where the mock has no groups) |
-| `phi_selcorr`, `phi_selcorr_err` | completeness-corrected XLF multiplied by that ratio (selection correction of Paper II), and error |
+| `selection_ratio_true_over_obs` | ratio of the true to the observed XLF from an internal mock in the bin (empty where that mock has no groups). The mock is not part of this release |
+| `phi_selcorr`, `phi_selcorr_err` | completeness-corrected XLF multiplied by that ratio, and error |
 
 ### `CW-All_xlf_schechter_fits.csv`
 
@@ -108,7 +173,7 @@ Schechter fits, Phi(L) dlogL = ln(10) Phi* (L/L*)^(alpha+1) exp(-L/L*) dlogL, wi
 | column | description |
 |---|---|
 | `z_lo`, `z_hi` | redshift bin |
-| `method` | `free alpha, binned, completeness, MCMC median`: all three parameters free, posterior medians and 16th-84th percentiles of an MCMC fit to the completeness-corrected XLF. `fixed alpha=-1, binned 1/Vmax, raw` and `... completeness`: slope fixed at -1, fit to the XLF without and with the completeness correction; the errors on L* are the 16th-84th percentile range of a bootstrap over the group list. `fixed alpha=-1, binned, completeness + mock selection correction (Paper II)`: slope fixed at -1, fit to the selection-corrected XLF; errors from the fit |
+| `method` | `free alpha, binned, completeness, MCMC median`: all three parameters free, posterior medians and 16th-84th percentiles of an MCMC fit to the completeness-corrected XLF. `fixed alpha=-1, binned 1/Vmax, raw` and `... completeness`: slope fixed at -1, fit to the XLF without and with the completeness correction; the errors on L* are the 16th-84th percentile range of a bootstrap over the group list. `fixed alpha=-1, binned, completeness + mock selection correction (Paper II)`: slope fixed at -1, fit to the selection-corrected XLF; errors from the fit. The mock used for that correction is not part of this release |
 | `alpha`, `alpha_lo`, `alpha_hi` | faint-end slope and its 16th and 84th percentiles (empty if fixed) |
 | `log_phi_star`, `log_phi_star_lo`, `log_phi_star_hi` | log10 of Phi*, and its 16th and 84th percentiles (given for the free-slope fits) |
 | `log_L_star`, `log_L_star_lo`, `log_L_star_hi` | log10 of L*, and its 16th and 84th percentiles |
@@ -117,7 +182,7 @@ Schechter fits, Phi(L) dlogL = ln(10) Phi* (L/L*)^(alpha+1) exp(-L/L*) dlogL, wi
 
 ## Not included
 
-Stacking products, membership and richness information, and dynamical masses are not part of this release.
+Stacking products, membership and richness information, dynamical masses, the CW-HCG catalogue and the Paper II mock are not part of this release.
 
 ## Citation
 
