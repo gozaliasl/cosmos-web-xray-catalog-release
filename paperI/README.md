@@ -2,9 +2,9 @@
 
 Data of **Paper I**: Gozaliasl et al., *The COSMOS-Web X-ray Group Survey (CW-XGS): I. Catalogue and X-ray luminosity function of galaxy groups and Hickson compact groups to z ~ 3.8* (submitted). The paper is under review, so values may still change; for the latest version please contact G. Gozaliasl, ghassem.gozaliasl@aalto.fi.
 
-Use **version 2** ([`v2/CW-All_xray_catalog.tbl`](v2/CW-All_xray_catalog.tbl), and the FITS file of the same name). It is the CW-All catalogue of detected groups from the R500 measurement, with quality flags in the last columns. For a clean sample keep `flag` = 1. For any flux, also read `Overlap_Class`, `Flux_Systematic_Factor`, `Flux_Reliable` and `R500_Converged`.
+Two CW-All catalogues are released from the R500 measurement. [Version 2](v2/CW-All_xray_catalog.tbl) is the aperture count rate. [Version 2 with the point-spread-function factor](v2_psf/CW-All_xray_catalog.tbl) is the same measurement after that factor, with the R500 iteration repeated. Each has a FITS file of the same name. For a clean sample keep `flag` = 1. For any flux, also read `Overlap_Class`, `Flux_Systematic_Factor`, `Flux_Reliable` and `R500_Converged`. In the point-spread-function table, `PSF_Factor` is the last column and is already included in `flux` and `Lx`.
 
-Group identifiers, positions and redshifts are those of the AMICO COSMOS-Web catalogue (CW-All; Toni et al. 2025), which contains 1,678 groups. Version 2 releases the 446 groups detected in the new measurement. CW-HCG is not in this release.
+Group identifiers, positions and redshifts are those of the AMICO COSMOS-Web catalogue (CW-All; Toni et al. 2025), which contains 1,678 groups. CW-HCG is not in this release.
 
 ## Version 2
 
@@ -15,7 +15,7 @@ The mosaic is the combined Chandra and XMM-Newton COSMOS image in the observed 0
 1. The starting aperture is R500 of a group with M200 = 3.8×10^13 solar masses, the median mass of the COSMOS groups in Gozaliasl et al. (2019), placed at the redshift of the group. M500 = M200 / 1.4, and R500 follows from 500 times the critical density, which carries E(z). The angular size uses the angular-diameter distance and is limited to 5–120 arcsec at the start.
 2. The count rate inside the aperture is converted with 5.41×10^−12 erg cm^−2 per MOS1-equivalent count s^−1 (Finoguenov et al. 2007). The flux `flux` is the observed-frame 0.5–2 keV flux. The luminosity `Lx` is the rest-frame 0.5–2 keV luminosity, L = 4π D_L^2 F K(T, z), with the Finoguenov K-correction.
 3. The halo mass is the Leauthaud et al. (2010) M–L_X relation, rescaled from H0 = 72 to H0 = 67.4. The aperture is then set to the R500 of that mass. The loop stops when the radius changes by less than 5%, or after 8 steps. Each step moves halfway in logarithmic radius. The radius stays between half the starting value and 300 arcsec. A group with a non-positive count rate in the starting aperture keeps that aperture.
-4. Apertures that overlap, meaning the separation is smaller than the sum of the two radii, are solved together. Each group is a beta = 2/3 profile with a core radius of 0.15 times its aperture, set to zero beyond 2.5 apertures, and normalized so the profile sums to 1 inside its own aperture. An isolated aperture keeps the direct sum. This version leaves the point-spread function of the mosaic uncorrected.
+4. Apertures that overlap, meaning the separation is smaller than the sum of the two radii, are solved together. Each group is a beta = 2/3 profile with a core radius of 0.15 times its aperture, set to zero beyond 2.5 apertures, and normalized so the profile sums to 1 inside its own aperture. An isolated aperture keeps the direct sum. The flux in this file is that aperture rate times the conversion factor. The point-spread-function factor is applied in the separate table described below.
 5. A group is detected when `signif_flux` ≥ 2. This file contains those detections only.
 
 Cosmology: flat ΛCDM, H0 = 67.4 km s^−1 Mpc^−1, Ω_m = 0.315. Errors are 1σ and come from the error map. `M200c_er` propagates the luminosity error. It leaves out the intrinsic scatter of the mass–luminosity relation, about 0.3 dex in mass. `kt` is the temperature implied by the Leauthaud et al. (2010) luminosity–temperature relation. `R200_deg` is the R200 of the luminosity mass divided by the angular-diameter distance. An empty cell is an undefined value.
@@ -66,6 +66,14 @@ The first columns follow the layout of Gozaliasl et al. (2019). The flags are th
 `R500_Converged` is 0 when the group kept the starting aperture, or when the radius was still changing after 8 steps. The flux is the measurement in the aperture that was used. 67 detections have `R500_Converged` = 0.
 
 `Neighbour_Separation_R500` and `Neighbour_Flux_Ratio` refer to that same nearest neighbour. Both are empty for an isolated group.
+
+## Version 2 with the point-spread-function factor
+
+[`v2_psf/CW-All_xray_catalog.tbl`](v2_psf/CW-All_xray_catalog.tbl) and its FITS file contain the 434 CW-All groups detected after the point-spread-function factor. The columns and the flag definitions are those of version 2, with `PSF_Factor` added as the last column.
+
+`PSF_Factor` is the light inside the aperture of a beta = 2/3 profile with a 50 kpc core, divided by the same light after the Chandra+XMM point-spread function at that position. The count rate is multiplied by this factor before the flux, the luminosity and the mass are computed, and the R500 iteration is run again. The published `flux` and `Lx` already include it.
+
+On these 434 groups the median factor is 1.11 (16th–84th percentile 1.06–1.20). It is 1.03 below z = 0.2, where the aperture is much larger than the point-spread function, and 1.22 above z = 2. `flag` = 1 for 152 groups and `flag` = 2 for 282. The overlap classes are isolated 3, wing 98, outer 158 and deep 175. None has `Flux_Reliable` = 0. `Is_Suspected_False_Positive` is true for 201 groups, and `R500_Converged` is 0 for 49.
 
 ## Version 1
 
