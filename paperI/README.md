@@ -10,7 +10,7 @@ Group identifiers, positions and redshifts are those of the AMICO COSMOS-Web cat
 
 ### Measurement and pipeline
 
-The mosaic is the combined Chandra and XMM-Newton COSMOS image in the observed 0.5–2 keV band, in count rate. Pixels with no exposure are left out. The sky is fixed at zero.
+The mosaic is the combined Chandra and XMM-Newton COSMOS image in the observed 0.5–2 keV band, in count rate. The X-ray background was subtracted when that mosaic was built, so the pixel values are already net count rates. Pixels with no exposure are left out. The group flux is the sum of those net rates inside the aperture. The background level in the fit is held at zero, which means no second background is taken from a ring around the group. On this map that ring still contains group emission, especially at low redshift where the aperture is large, so a further subtraction would remove part of the group.
 
 1. The starting aperture is R500 of a group with M200 = 3.8×10^13 solar masses, the median mass of the COSMOS groups in Gozaliasl et al. (2019), placed at the redshift of the group. M500 = M200 / 1.4, and R500 follows from 500 times the critical density, which carries E(z). The angular size uses the angular-diameter distance and is limited to 5–120 arcsec at the start.
 2. The count rate inside the aperture is converted with 5.41×10^−12 erg cm^−2 per MOS1-equivalent count s^−1 (Finoguenov et al. 2007). The flux `flux` is the observed-frame 0.5–2 keV flux. The luminosity `Lx` is the rest-frame 0.5–2 keV luminosity, L = 4π D_L^2 F K(T, z), with the Finoguenov K-correction.
